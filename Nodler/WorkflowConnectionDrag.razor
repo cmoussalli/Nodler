@@ -11,7 +11,7 @@
             var startPoint = GetConnectorPosition(sourceNode, sourceConnector);
             var pathData = GetBezierPath(startPoint, (MousePosition.X, MousePosition.Y));
 
-            <svg class="workflow-connection-drag" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none;">
+            <svg class="workflow-connection-drag" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none;">
                 <path d="@pathData" 
                       stroke="#fbbf24" 
                       stroke-width="2" 
@@ -70,6 +70,8 @@
         var dx = Math.Abs(end.X - start.X);
         var controlPointOffset = Math.Max(dx * 0.5, 50);
 
-        return $"M {start.X} {start.Y} C {start.X + controlPointOffset} {start.Y}, {end.X - controlPointOffset} {end.Y}, {end.X} {end.Y}";
+        // Always use '.' as the decimal separator: SVG path data is culture-invariant.
+        return string.Create(System.Globalization.CultureInfo.InvariantCulture,
+            $"M {start.X} {start.Y} C {start.X + controlPointOffset} {start.Y}, {end.X - controlPointOffset} {end.Y}, {end.X} {end.Y}");
     }
 }

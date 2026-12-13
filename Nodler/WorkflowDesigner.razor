@@ -116,23 +116,26 @@
         </div>
     </div>
 
+    @* Pointer and drop handlers live on the viewport container, not on the transformed canvas:
+       the canvas element is a fixed box starting at the canvas origin, so when zoomed out or panned
+       the cursor can be outside it (e.g. above/left of the origin) and events would stop firing. *@
     <div class="workflow-canvas-container @CanvasCursorClass" @ref="CanvasRef"
          style="@GridStyle"
          @onwheel="OnWheel"
          @onwheel:preventDefault
-         @onmouseenter="RefreshRectAsync">
+         @onmouseenter="RefreshRectAsync"
+         @onmousedown="OnCanvasMouseDown"
+         @ondrop="OnDrop"
+         @ondrop:preventDefault
+         @ondragover="OnDragOver"
+         @ondragover:preventDefault
+         @onmousemove="OnMouseMove"
+         @onmouseup="OnMouseUp"
+         @onmouseleave="OnMouseUp"
+         @onclick="OnCanvasClick"
+         @ondragenter="OnDragEnter">
         <div class="workflow-canvas"
-             style="transform: translate(@Px(_panX), @Px(_panY)) scale(@Num(_scale)); transform-origin: 0 0;"
-             @onmousedown="OnCanvasMouseDown"
-             @ondrop="OnDrop"
-             @ondrop:preventDefault
-             @ondragover="OnDragOver"
-             @ondragover:preventDefault
-             @onmousemove="OnMouseMove"
-             @onmouseup="OnMouseUp"
-             @onmouseleave="OnMouseUp"
-             @onclick="OnCanvasClick"
-             @ondragenter="OnDragEnter">
+             style="transform: translate(@Px(_panX), @Px(_panY)) scale(@Num(_scale)); transform-origin: 0 0;">
             @foreach (var node in State.Nodes)
             {
                 <WorkflowNodeComponent
@@ -159,7 +162,9 @@
             }
         </div>
 
-        <div class="canvas-controls">
+        <div class="canvas-controls"
+             @onmousedown:stopPropagation
+             @onclick:stopPropagation>
             <button type="button"
                     class="canvas-control-btn @(_handToolActive ? "active" : "")"
                     title="Hand tool — drag to pan the canvas"
@@ -925,8 +930,28 @@
     {
     }
 
+    // Set when an event handler changed nothing visible, so Blazor's automatic re-render is skipped.
+    private bool _skipNextRender;
+
+    protected override bool ShouldRender()
+    {
+        if (_skipNextRender)
+        {
+            _skipNextRender = false;
+            return false;
+        }
+        return true;
+    }
+
     private void OnMouseMove(MouseEventArgs e)
     {
+        // Plain hover over the canvas changes nothing on screen; don't re-render the whole designer.
+        if (!_isPanning && DraggingNode == null && !IsDraggingConnection)
+        {
+            _skipNextRender = true;
+            return;
+        }
+
         if (_isPanning)
         {
             _panX += e.ClientX - _panStartClient.X;

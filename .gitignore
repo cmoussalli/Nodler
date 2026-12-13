@@ -427,3 +427,7 @@ FodyWeavers.xsd
 *.msix
 *.msm
 *.msp
+
+# === Agent tooling (Claude Code / Playwright MCP) ===
+.claude/
+.playwright-mcp/

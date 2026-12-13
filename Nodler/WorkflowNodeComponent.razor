@@ -1,5 +1,5 @@
 <div class="workflow-node @SelectedClass"
-     style="left: @(Node.X)px; top: @(Node.Y)px; width: @(Node.Width)px; height: @(Node.Height)px; background-color: @Node.BackgroundColor; border-color: @Node.BorderColor"
+     style="left: @Px(Node.X); top: @Px(Node.Y); width: @Px(Node.Width); height: @Px(Node.Height); background-color: @Node.BackgroundColor; border-color: @Node.BorderColor"
      @onmousedown="OnMouseDown"
      @onmousedown:stopPropagation
      @onclick="HandleNodeClick"
@@ -216,6 +216,9 @@
     public bool IsSelected { get; set; }
 
      private string SelectedClass => IsSelected ? "selected" : string.Empty;
+
+     // CSS lengths need '.' as the decimal separator regardless of the current culture.
+     private static string Px(double v) => v.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) + "px";
 
      private async Task OnMouseDown(MouseEventArgs e)
      {
